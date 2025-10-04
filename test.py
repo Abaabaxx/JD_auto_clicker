@@ -5,6 +5,12 @@ import time
 # DrissionPage 是一个新兴的、强大的Python浏览器自动化工具，可以看作是Selenium的升级版
 from DrissionPage import ChromiumPage
 
+# --- 配置区 ---
+# 在这里修改您想选择的目标省份、城市等
+TARGET_PROVINCE = '贵州'
+# TARGET_CITY = '厦门' # 将来也可以用同样的方式添加城市
+
+# --- 脚本主要逻辑开始 ---
 
 # 1. 初始化浏览器对象
 # 创建一个 ChromiumPage 实例，这会自动启动一个由程序控制的浏览器（如Chrome或Edge）
@@ -60,7 +66,7 @@ else:
 # # 这种简短的class名通常是经过压缩的，可能是最终的“确认”或“抢购”按钮
 # driver.ele('css:.b1.bk').click()
 
-# 4. 在弹出的地址选择器中选择 "福建" (最终 XPath 版)
+# 4. 在弹出的地址选择器中选择 "贵州" (最终 XPath 版)
 print("等待地址选择弹窗出现...")
 
 # 我们仍然需要等待弹窗里的某个元素出现，来确认弹窗已加载
@@ -68,26 +74,22 @@ print("等待地址选择弹窗出现...")
 address_popup_list_item = driver.wait.ele_displayed('css:li.cur', timeout=10)
 
 if address_popup_list_item:
-    print("地址选择弹窗已出现，正在直接查找 '福建' 链接...")
+    print(f"地址选择弹窗已出现，正在直接查找 '{TARGET_PROVINCE}' 链接...")
     try:
-        # -------------------【这里是关键】-------------------
-        # 使用 XPath 直接定位那个包含了“福建”文本的 <a> 链接
-        # XPath 语法解释: //a[contains(., '福建')]
-        # //a                  -> 在整个页面中查找 <a> 标签
-        # [contains(., '福建')] -> 条件是：这个 <a> 标签的任意子孙节点中，包含“福建”这两个字
-        fujian_link = driver.ele("xpath://a[contains(., '福建')]")
+        # 使用 f-string 将变量嵌入到 XPath 语句中
+        province_link = driver.ele(f"xpath://a[contains(., '{TARGET_PROVINCE}')]")
         
-        if fujian_link:
-            print("已找到 '福建' 链接，准备点击...")
-            fujian_link.click()
-            print("已成功选择 '福建'。")
+        if province_link:
+            print(f"已找到 '{TARGET_PROVINCE}' 链接，准备点击...")
+            province_link.click()
+            print(f"已成功选择 '{TARGET_PROVINCE}'。")
         else:
-            print("错误：在地址列表里没有找到包含 '福建' 的链接。")
+            print(f"错误：在地址列表里没有找到包含 '{TARGET_PROVINCE}' 的链接。")
             driver.quit()
             exit()
             
     except Exception as e:
-        print(f"选择 '福建' 时发生意外错误: {e}")
+        print(f"选择 '{TARGET_PROVINCE}' 时发生意外错误: {e}")
         driver.quit()
         exit()
 else:
