@@ -66,14 +66,15 @@ else:
 # # 这种简短的class名通常是经过压缩的，可能是最终的“确认”或“抢购”按钮
 # driver.ele('css:.b1.bk').click()
 
-# 4. 在弹出的地址选择器中选择 "贵州" (最终 XPath 版)
-print("等待地址选择弹窗出现...")
+# 4. 在弹出的地址选择器中选择省份 (最终修正版)
+print("等待地址选择列表出现...")
 
-# 我们仍然需要等待弹窗里的某个元素出现，来确认弹窗已加载
-# class="cur" 的 <li> 元素是一个很好的标志
-address_popup_list_item = driver.wait.ele_displayed('css:li.cur', timeout=10)
+# -------------------【这里是关键】-------------------
+# 我们等待 id为'area-2024'的元素 获得 'ui-area-hover' 这个class
+# 这标志着地址选择列表已激活并可见
+address_list_active = driver.wait.ele_displayed('css:#area-2024.ui-area-hover', timeout=10)
 
-if address_popup_list_item:
+if address_list_active:
     print(f"地址选择弹窗已出现，正在直接查找 '{TARGET_PROVINCE}' 链接...")
     try:
         # 使用 f-string 将变量嵌入到 XPath 语句中
@@ -93,7 +94,7 @@ if address_popup_list_item:
         driver.quit()
         exit()
 else:
-    print("错误：点击地址区域后，地址选择弹窗没有出现！")
+    print("错误：点击地址区域后，地址选择列表没有按预期出现！")
     driver.quit()
     exit()
 
