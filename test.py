@@ -59,3 +59,40 @@ else:
 # # 定位一个同时拥有 b1 和 bk 这两个class的元素并点击
 # # 这种简短的class名通常是经过压缩的，可能是最终的“确认”或“抢购”按钮
 # driver.ele('css:.b1.bk').click()
+
+# 4. 在弹出的地址选择器中选择 "福建" (最终 XPath 版)
+print("等待地址选择弹窗出现...")
+
+# 我们仍然需要等待弹窗里的某个元素出现，来确认弹窗已加载
+# class="cur" 的 <li> 元素是一个很好的标志
+address_popup_list_item = driver.wait.ele_displayed('css:li.cur', timeout=10)
+
+if address_popup_list_item:
+    print("地址选择弹窗已出现，正在直接查找 '福建' 链接...")
+    try:
+        # -------------------【这里是关键】-------------------
+        # 使用 XPath 直接定位那个包含了“福建”文本的 <a> 链接
+        # XPath 语法解释: //a[contains(., '福建')]
+        # //a                  -> 在整个页面中查找 <a> 标签
+        # [contains(., '福建')] -> 条件是：这个 <a> 标签的任意子孙节点中，包含“福建”这两个字
+        fujian_link = driver.ele("xpath://a[contains(., '福建')]")
+        
+        if fujian_link:
+            print("已找到 '福建' 链接，准备点击...")
+            fujian_link.click()
+            print("已成功选择 '福建'。")
+        else:
+            print("错误：在地址列表里没有找到包含 '福建' 的链接。")
+            driver.quit()
+            exit()
+            
+    except Exception as e:
+        print(f"选择 '福建' 时发生意外错误: {e}")
+        driver.quit()
+        exit()
+else:
+    print("错误：点击地址区域后，地址选择弹窗没有出现！")
+    driver.quit()
+    exit()
+
+# ... 后续操作，比如选择城市、点击确定等 ...
