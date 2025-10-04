@@ -23,6 +23,20 @@ else:
     driver.quit() # 加载失败，直接退出
     exit() # 终止脚本
 
+# 3. 查找并点击地址区域
+print("正在查找地址区域 (stock-address)...")
+# 直接定位 class 为 'stock-address' 的整个区域
+stock_address_area = driver.ele('css:.stock-address', timeout=10) 
+
+if stock_address_area:
+    print("已找到地址区域，准备点击...")
+    stock_address_area.click()
+    print("已成功点击地址区域。")
+else:
+    print("错误：在页面上未找到地址区域 (stock-address)！")
+    driver.quit()
+    exit()
+
 # # 3. 开始模拟点击操作
 # # .ele() 方法用于定位页面上的元素
 # # 'css:.activity-banner' 是一个CSS选择器，意思是“找到带有 activity-banner 这个class的元素”
