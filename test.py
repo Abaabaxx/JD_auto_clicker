@@ -7,7 +7,7 @@ from DrissionPage import ChromiumPage
 
 # --- 配置区 ---
 # 在这里修改您想选择的目标省份、城市等
-TARGET_PROVINCE = '贵州'
+TARGET_PROVINCE = '山东'
 # TARGET_CITY = '厦门' # 将来也可以用同样的方式添加城市
 
 # --- 脚本主要逻辑开始 ---
@@ -98,25 +98,36 @@ else:
     driver.quit()
     exit()
 
-# 5. 点击【立即领取】按钮
+# 5. 点击【立即领取】按钮 (最终健壮版)
 print("地址选择完成，现在查找【立即领取】按钮...")
-# 使用 class 'pay-right-text' 来定位按钮，最长等待10秒
-claim_button = driver.ele('css:.pay-right-text', timeout=10) 
+# 使用 eles 获取所有 class 为 'pay-right-text' 的元素
+claim_buttons = driver.eles('css:.pay-right-text', timeout=10)
 
-# 判断是否成功找到按钮
-if claim_button:
-    print("已找到【立即领取】按钮，准备点击...")
-    try:
-        claim_button.click()
-        print("已点击【立即领取】。")
-    except Exception as e:
-        # 增加一个try...except以防万一又遇到点击错误
-        print(f"点击【立即领取】按钮时发生错误: {e}")
+if claim_buttons:
+    clicked = False
+    print(f"找到了 {len(claim_buttons)} 个【立即领取】按钮，正在筛选可见的那个...")
+    
+    # 遍历所有找到的按钮
+    for button in claim_buttons:
+        # 判断按钮是否真实可见
+        if button.states.is_displayed:
+            print("已找到可见的【立即领取】按钮，准备点击...")
+            try:
+                button.click()
+                print("已点击【立即领取】。")
+                clicked = True
+                break  # 点击成功后就跳出循环
+            except Exception as e:
+                # 即使可见，也可能因为其他原因点击失败，打印错误后继续尝试下一个
+                print(f"尝试点击一个可见按钮失败: {e}")
+                continue
+    
+    if not clicked:
+        print("错误：找到了【立即领取】按钮，但它们都不可见或无法点击！")
         driver.quit()
         exit()
 else:
-    # 如果10秒后仍然没找到
-    print("未找到【立即领取】按钮，可能优惠券已领或页面结构已改变。")
+    print("未找到【立即领取】按钮，可能该地址无货或无优惠券。")
     driver.quit()
     exit()
 
