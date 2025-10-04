@@ -10,6 +10,10 @@ from DrissionPage import ChromiumPage
 TARGET_PROVINCE = '山东'
 # TARGET_CITY = '厦门' # 将来也可以用同样的方式添加城市
 
+# --- 抢购参数配置 ---
+CLICK_DURATION_SECONDS = 10  # 总共点击的时长（秒）
+CLICKS_PER_SECOND = 10       # 每秒点击的次数
+
 # --- 脚本主要逻辑开始 ---
 
 # 1. 初始化浏览器对象
@@ -131,22 +135,35 @@ else:
     driver.quit()
     exit()
 
-# 6. 在弹出的优惠券窗口中，点击最终确认按钮
+# 6. 在弹出的优惠券窗口中，高频点击最终确认按钮
 print("等待优惠券弹窗出现...")
 
-# 我们需要先等待这个按钮出现，以此确认弹窗已加载
-# 使用 id 选择器 '#qualification_0' 来定位
+# 我们仍然需要先等待这个按钮出现
 final_button = driver.wait.ele_displayed('#qualification_0', timeout=10)
 
 if final_button:
-    print("已找到最终确认按钮，准备点击...")
-    try:
-        final_button.click()
-        print("已点击最终确认按钮。")
-    except Exception as e:
-        print(f"点击最终确认按钮时发生错误: {e}")
-        driver.quit()
-        exit()
+    print(f"已找到最终确认按钮，准备在 {CLICK_DURATION_SECONDS} 秒内以每秒 {CLICKS_PER_SECOND} 次的频率进行点击...")
+    
+    # 计算每次点击之间的间隔时间
+    interval = 1 / CLICKS_PER_SECOND
+    # 获取循环的开始时间
+    start_time = time.time()
+    
+    # 开始高频点击循环
+    while time.time() - start_time < CLICK_DURATION_SECONDS:
+        try:
+            # 尝试点击按钮
+            final_button.click()
+            print(f"点击成功! 时间: {time.time()}")
+        except Exception as e:
+            # 如果点击失败（比如按钮突然消失或被遮挡），打印错误并继续尝试，而不是让程序崩溃
+            print(f"点击时发生错误: {e}")
+        
+        # 等待指定的时间间隔
+        time.sleep(interval)
+        
+    print(f"已完成 {CLICK_DURATION_SECONDS} 秒的高频点击。")
+
 else:
     print("错误：点击'立即领取'后，最终确认按钮没有出现！")
     driver.quit()
