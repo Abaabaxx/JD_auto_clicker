@@ -95,4 +95,27 @@ else:
     driver.quit()
     exit()
 
-# ... 后续操作，比如选择城市、点击确定等 ...
+# 5. 点击【立即领取】按钮
+print("地址选择完成，现在查找【立即领取】按钮...")
+# 使用 class 'pay-right-text' 来定位按钮，最长等待10秒
+claim_button = driver.ele('css:.pay-right-text', timeout=10) 
+
+# 判断是否成功找到按钮
+if claim_button:
+    print("已找到【立即领取】按钮，准备点击...")
+    try:
+        claim_button.click()
+        print("已点击【立即领取】。")
+    except Exception as e:
+        # 增加一个try...except以防万一又遇到点击错误
+        print(f"点击【立即领取】按钮时发生错误: {e}")
+        driver.quit()
+        exit()
+else:
+    # 如果10秒后仍然没找到
+    print("未找到【立即领取】按钮，可能优惠券已领或页面结构已改变。")
+    driver.quit()
+    exit()
+
+# ... 脚本的最后收尾工作 ...
+print("所有指定操作已完成！")
