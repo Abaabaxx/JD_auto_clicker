@@ -1,19 +1,63 @@
 # 导入 time 模块，用于添加延时
 import time
+# 导入 datetime 和 timedelta 用于处理和计算时间
+from datetime import datetime, timedelta
 
 # 从一个名为 DrissionPage 的库中导入 ChromiumPage 类
 # DrissionPage 是一个新兴的、强大的Python浏览器自动化工具，可以看作是Selenium的升级版
 from DrissionPage import ChromiumPage
+
+# --- 时间配置区 ---
+# 目标时间（24小时制）
+TARGET_HOUR = 22
+TARGET_MINUTE = 8
+TARGET_SECOND = 0
+
+# 预热时间：提前多少分钟开始执行准备操作（打开浏览器、改地址等）
+WARMUP_MINUTES = 2
+
+# 攻击时间：提前多少秒开始最后的“高频点击”
+CLICK_START_SECONDS_BEFORE_TARGET = 20
+
+# --- 抢购参数配置 ---
+# 从攻击开始时，一直点击到目标时间之后的N分钟
+CLICK_UNTIL_MINUTES_AFTER_TARGET = 3
 
 # --- 配置区 ---
 # 在这里修改您想选择的目标省份、城市等
 TARGET_PROVINCE = '山东'
 # TARGET_CITY = '厦门' # 将来也可以用同样的方式添加城市
 
-# --- 抢购参数配置 ---
-CLICK_DURATION_SECONDS = 10  # 总共点击的时长（秒）
-
 # --- 脚本主要逻辑开始 ---
+
+# --- 阶段一：待命 ---
+# 1. 计算所有关键时间点
+now = datetime.now()
+target_time = now.replace(hour=TARGET_HOUR, minute=TARGET_MINUTE, second=TARGET_SECOND, microsecond=0)
+
+# 如果设定的目标时间今天已经过去，则目标自动设为明天
+if now > target_time:
+    print("目标时间已过，自动设置为明天同一时间。")
+    target_time += timedelta(days=1)
+
+warmup_start_time = target_time - timedelta(minutes=WARMUP_MINUTES)
+final_click_start_time = target_time - timedelta(seconds=CLICK_START_SECONDS_BEFORE_TARGET)
+# 新增：计算点击结束时间
+final_click_end_time = target_time + timedelta(minutes=CLICK_UNTIL_MINUTES_AFTER_TARGET)
+
+print(f"当前时间: {now.strftime('%Y-%m-%d %H:%M:%S')}")
+print(f"任务目标时间: {target_time.strftime('%Y-%m-%d %H:%M:%S')}")
+print(f"预热启动时间: {warmup_start_time.strftime('%Y-%m-%d %H:%M:%S')}")
+print(f"最终点击开始时间: {final_click_start_time.strftime('%Y-%m-%d %H:%M:%S')}")
+print(f"最终点击结束时间: {final_click_end_time.strftime('%Y-%m-%d %H:%M:%S')}") # 新增打印
+
+# 2. 等待直到预热时间
+sleep_duration_for_warmup = (warmup_start_time - now).total_seconds()
+if sleep_duration_for_warmup > 0:
+    print(f"脚本进入待命状态，将休眠 {sleep_duration_for_warmup:.2f} 秒，直到预热时间...")
+    time.sleep(sleep_duration_for_warmup)
+
+print("\n--- 预热阶段开始 ---")
 
 # 1. 初始化浏览器对象
 # 创建一个 ChromiumPage 实例，这会自动启动一个由程序控制的浏览器（如Chrome或Edge）
@@ -137,26 +181,35 @@ else:
 # 6. 在弹出的优惠券窗口中，高频点击最终确认按钮
 print("等待优惠券弹窗出现...")
 
-# 我们仍然需要先等待这个按钮出现
 final_button = driver.wait.ele_displayed('#qualification_0', timeout=10)
 
 if final_button:
-    print(f"已找到最终确认按钮，准备在 {CLICK_DURATION_SECONDS} 秒内进行不间断高频点击...")
+    print("已找到最终确认按钮，进入最终等待阶段...")
     
-    start_time = time.time()
+    # --- 阶段二：攻击等待 ---
+    # 等待直到最终点击时间
+    now = datetime.now()
+    sleep_duration_for_click = (final_click_start_time - now).total_seconds()
+    if sleep_duration_for_click > 0:
+        print(f"准备就绪，将休眠 {sleep_duration_for_click:.2f} 秒，直到攻击时间...")
+        time.sleep(sleep_duration_for_click)
+    
+    # --- 阶段三：攻击 ---
+    print(f"\n--- 攻击阶段开始，时间: {datetime.now().strftime('%H:%M:%S.%f')} ---")
+    print(f"将持续点击直到 {final_click_end_time.strftime('%H:%M:%S')}")
+    
     click_count = 0
     
-    # 开始不间断高频点击循环
-    while time.time() - start_time < CLICK_DURATION_SECONDS:
+    # 核心修改：循环条件变为当前时间小于结束时间
+    while datetime.now() < final_click_end_time:
         try:
-            # 以最快速度点击，不再有 time.sleep()
             final_button.click()
             click_count += 1
         except Exception:
-            # 如果中途按钮消失，循环会继续空转直到时间结束，但不会报错
             pass
             
-    print(f"已完成 {CLICK_DURATION_SECONDS} 秒的高频点击，总共尝试点击 {click_count} 次。")
+    total_duration = (datetime.now() - final_click_start_time).total_seconds()
+    print(f"攻击阶段结束。总时长: {total_duration:.2f} 秒，总共尝试点击 {click_count} 次。")
 
 else:
     print("错误：点击'立即领取'后，最终确认按钮没有出现！")
