@@ -5,7 +5,6 @@ import time
 # DrissionPage 是一个新兴的、强大的Python浏览器自动化工具，可以看作是Selenium的升级版
 from DrissionPage import ChromiumPage
 
-# --- 脚本主要逻辑开始 ---
 
 # 1. 初始化浏览器对象
 # 创建一个 ChromiumPage 实例，这会自动启动一个由程序控制的浏览器（如Chrome或Edge）
@@ -15,25 +14,34 @@ driver = ChromiumPage()
 # 使用 get() 方法访问一个具体的京东商品链接
 driver.get('https://item.jd.com/100193804435.html')
 
-# 3. 开始模拟点击操作
-# .ele() 方法用于定位页面上的元素
-# 'css:.activity-banner' 是一个CSS选择器，意思是“找到带有 activity-banner 这个class的元素”
-# .click() 方法就是模拟鼠标点击这个元素
-driver.ele('css:.activity-banner').click()
+# 等待 id 为 'crumb-wrap' 的元素在页面上可见，最长等10秒。这个crumb-wrap元素为导航栏的元素，一般不会有更换
+print("页面加载中，等待面包屑导航栏出现...")
+if driver.wait.ele_displayed('#crumb-wrap', timeout=10):
+    print("页面加载成功！可以开始后续操作。")
+else:
+    print("错误：页面加载超时或未找到关键元素！")
+    driver.quit() # 加载失败，直接退出
+    exit() # 终止脚本
 
-# 等待2秒钟，让页面有时间响应上一次点击（比如弹窗出现或页面刷新）
-time.sleep(2)
+# # 3. 开始模拟点击操作
+# # .ele() 方法用于定位页面上的元素
+# # 'css:.activity-banner' 是一个CSS选择器，意思是“找到带有 activity-banner 这个class的元素”
+# # .click() 方法就是模拟鼠标点击这个元素
+# driver.ele('css:.activity-banner').click()
 
-# 再次定位并点击一个元素
-# 这里的CSS选择器更复杂，'.get-module-normal-content-btn.get-module-btn'
-# 意思是“找到一个同时拥有 get-module-normal-content-btn 和 get-module-btn 这两个class的元素”
-# 这很可能是一个“领取优惠”或“立即参与”之类的按钮
-driver.ele('css:.get-module-normal-content-btn.get-module-btn').click()
+# # 等待2秒钟，让页面有时间响应上一次点击（比如弹窗出现或页面刷新）
+# time.sleep(2)
 
-# 等待1秒钟
-time.sleep(1)
+# # 再次定位并点击一个元素
+# # 这里的CSS选择器更复杂，'.get-module-normal-content-btn.get-module-btn'
+# # 意思是“找到一个同时拥有 get-module-normal-content-btn 和 get-module-btn 这两个class的元素”
+# # 这很可能是一个“领取优惠”或“立即参与”之类的按钮
+# driver.ele('css:.get-module-normal-content-btn.get-module-btn').click()
 
-# 进行第三次点击
-# 定位一个同时拥有 b1 和 bk 这两个class的元素并点击
-# 这种简短的class名通常是经过压缩的，可能是最终的“确认”或“抢购”按钮
-driver.ele('css:.b1.bk').click()
+# # 等待1秒钟
+# time.sleep(1)
+
+# # 进行第三次点击
+# # 定位一个同时拥有 b1 和 bk 这两个class的元素并点击
+# # 这种简短的class名通常是经过压缩的，可能是最终的“确认”或“抢购”按钮
+# driver.ele('css:.b1.bk').click()
