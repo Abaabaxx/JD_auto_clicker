@@ -117,5 +117,26 @@ else:
     driver.quit()
     exit()
 
+# 6. 在弹出的优惠券窗口中，点击最终确认按钮
+print("等待优惠券弹窗出现...")
+
+# 我们需要先等待这个按钮出现，以此确认弹窗已加载
+# 使用 id 选择器 '#qualification_0' 来定位
+final_button = driver.wait.ele_displayed('#qualification_0', timeout=10)
+
+if final_button:
+    print("已找到最终确认按钮，准备点击...")
+    try:
+        final_button.click()
+        print("已点击最终确认按钮。")
+    except Exception as e:
+        print(f"点击最终确认按钮时发生错误: {e}")
+        driver.quit()
+        exit()
+else:
+    print("错误：点击'立即领取'后，最终确认按钮没有出现！")
+    driver.quit()
+    exit()
+
 # ... 脚本的最后收尾工作 ...
 print("所有指定操作已完成！")
