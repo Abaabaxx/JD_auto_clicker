@@ -54,6 +54,15 @@ def process_tab(tab, tab_index: int):
 
         total_duration = (datetime.now() - start_time).total_seconds()
         print(f"\n[标签页 {tab_index}] 点击阶段结束。总时长: {total_duration:.2f} 秒，总点击 {click_count} 次。")
+
+        # 处理收货后验证SN码的提示页面
+        try:
+            sn_prompt = tab.wait.ele(text="知道了", timeout=3)
+            if sn_prompt:
+                sn_prompt.click()
+                print(f"[标签页 {tab_index}] 已自动处理SN码验证提示。")
+        except Exception:
+            pass
     else:
         print(f"\n[标签页 {tab_index}] 在 {FINAL_BUTTON_WAIT_TIMEOUT_SECONDS} 秒内未能捕捉到按钮！")
 
